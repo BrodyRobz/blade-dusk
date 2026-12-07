@@ -524,7 +524,7 @@ $('pb').addEventListener('click',()=>{if(running&&!G.over)setPause(true)});
 let noteT=0;function note(h){const n=$('note');n.innerHTML=h+'<button>OK</button>';n.classList.remove('hide');clearTimeout(noteT);noteT=setTimeout(()=>n.classList.add('hide'),7000)}
 function isFS(){return!!(document.fullscreenElement||document.webkitFullscreenElement)}
 function goFS(){const d=document,el=d.documentElement;if(isFS()){try{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(_){}return}
- const req=el.requestFullscreen||el.webkitRequestFullscreen,fail=()=>{if(!isFS())note('<b>Fullscreen is blocked here.</b><br>claude.ai shows the game inside a frame, which blocks fullscreen in every browser. Open blade-dusk.vercel.app in Safari or Chrome, or add it to your Home Screen.')};
+ const req=el.requestFullscreen||el.webkitRequestFullscreen,fail=()=>{if(!isFS())note('<b>Fullscreen is blocked here.</b><br>claude.ai shows the game inside a frame, which blocks fullscreen in every browser. Open <b>brodyrobz.github.io/blade-dusk</b> in Safari or Chrome for fullscreen, or add it to your Home Screen.')};
  if(!req){fail();return}let p;try{p=req.call(el,{navigationUI:'hide'})}catch(_){fail();return}
  Promise.resolve(p).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}setTimeout(fail,400)}).catch(fail)}
 $('fs').addEventListener('click',goFS);$('fb').addEventListener('click',goFS);$('note').addEventListener('click',()=>$('note').classList.add('hide'));
