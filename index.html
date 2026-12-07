@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Blade Dusk"><meta name="theme-color" content="#05040a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
 <title>Blade Dusk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;700&display=swap" rel="stylesheet">
@@ -55,7 +55,7 @@ h1{margin:0;font-size:64px;line-height:.9;font-weight:700;letter-spacing:1px;bac
 @media (max-height:520px){.card{padding:12px 18px}h1{font-size:38px}.sub,.mkeys,.keys{font-size:13px;line-height:1.35}.sub{margin:2px 0 8px}#go,#tr{min-height:40px;font-size:21px}#fs{min-height:38px}}
 #note button{display:block;margin-top:10px;width:100%;min-height:40px;border-radius:8px;border:0;background:#3ad7ff;color:#04121a;font:700 18px Teko,sans-serif}
 .mkeys{display:none;font:15px/1.45 system-ui,sans-serif;color:#e8e0f0}.touch .keys{display:none}.touch .mkeys{display:block}
-#fs{display:none}.touch #fs{display:block;margin-top:10px;width:100%;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:600 15px system-ui,sans-serif}
+#fs{display:none}.app #fs,.app #fb{display:none!important}.touch #fs{display:block;margin-top:10px;width:100%;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:600 15px system-ui,sans-serif}
 .touch #tb{top:calc(96px + env(safe-area-inset-top))}
 </style>
 </head>
@@ -511,7 +511,7 @@ addEventListener('keyup',e=>{KEY[e.key.toLowerCase()]=0});
 addEventListener('blur',()=>{for(const k in KEY)KEY[k]=0;MB.l=MB.r=0;if(running&&!G.over&&!menuOpen)setPause(true)});
 cv.addEventListener('mousedown',e=>{if(G.over){reset();return}if(e.button==0){press('atk');MB.l=1}if(e.button==2)MB.r=1});
 addEventListener('mouseup',e=>{if(e.button==0)MB.l=0;if(e.button==2)MB.r=0});cv.addEventListener('contextmenu',e=>e.preventDefault());
-if(TOUCH){document.body.classList.add('touch');$('tb').textContent='Training menu';document.querySelector('.th span').textContent=''}
+if(navigator.standalone||matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)document.body.classList.add('app');if(TOUCH){document.body.classList.add('touch');$('tb').textContent='Training menu';document.querySelector('.th span').textContent=''}
 {const jb=$('jb'),jk=$('jk'),jz=$('jz');let jid=null,jx=0,jy=0;
  const setJ=(dx,dy)=>{const r=50,d=Math.hypot(dx,dy),k=d>r?r/d:1;jk.style.transform=`translate(${dx*k}px,${dy*k}px)`;const nx=dx/r,ny=dy/r;TC.l=nx<-.28;TC.r=nx>.28;TC.spr=Math.abs(nx)>.92&&d>r;TC.dn=ny>.6;TC.up=ny<-.62};
  jz.addEventListener("pointerdown",e=>{e.preventDefault();if(G.over){reset();return}if(jid!==null)return;jid=e.pointerId;jz.setPointerCapture(e.pointerId);jx=e.clientX;jy=e.clientY;{const r=jz.getBoundingClientRect();jb.style.left=(jx-r.left)+'px';jb.style.top=(jy-r.top)+'px'}jb.classList.add('on');setJ(0,0)});
@@ -524,9 +524,10 @@ $('pb').addEventListener('click',()=>{if(running&&!G.over)setPause(true)});
 let noteT=0;function note(h){const n=$('note');n.innerHTML=h+'<button>OK</button>';n.classList.remove('hide');clearTimeout(noteT);noteT=setTimeout(()=>n.classList.add('hide'),7000)}
 function isFS(){return!!(document.fullscreenElement||document.webkitFullscreenElement)}
 function goFS(){const d=document,el=d.documentElement;if(isFS()){try{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(_){}return}
- const req=el.requestFullscreen||el.webkitRequestFullscreen,fail=()=>{if(!isFS())note('<b>Fullscreen is blocked here.</b><br>claude.ai shows the game inside a frame, which blocks fullscreen in every browser. Open <b>brodyrobz.github.io/blade-dusk</b> in Safari or Chrome for fullscreen, or add it to your Home Screen.')};
+ const req=el.requestFullscreen||el.webkitRequestFullscreen,fail=()=>{if(isFS())return;const top=window.self===window.top,ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+  note(!top?'<b>Fullscreen is blocked here.</b><br>claude.ai shows the game inside a frame. Open <b>brodyrobz.github.io/blade-dusk</b> in Safari instead.':ios?'<b>Safari won\'t go fullscreen for games on this device.</b><br>Do this once: tap <b>Share</b> (square with arrow) → <b>Add to Home Screen</b> → Add. Then open Blade Dusk from the new icon on your Home Screen. It runs full screen with no browser bars.':'<b>Your browser blocked fullscreen.</b><br>Try your browser menu: Add to Home Screen or Install app.')};
  if(!req){fail();return}let p;try{p=req.call(el,{navigationUI:'hide'})}catch(_){fail();return}
- Promise.resolve(p).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}setTimeout(fail,400)}).catch(fail)}
+ Promise.resolve(p).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}setTimeout(fail,1500)}).catch(fail)}
 $('fs').addEventListener('click',goFS);$('fb').addEventListener('click',goFS);$('note').addEventListener('click',()=>$('note').classList.add('hide'));
 for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>setTimeout(size,60));
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(size,30));
